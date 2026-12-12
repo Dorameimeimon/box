@@ -165,6 +165,8 @@
 
 <script>
   const STORE_KEY = "baibaoxiang_links";
+  const VER_KEY = "baibaoxiang_seed_ver";
+  function seedHash(arr){ const s=JSON.stringify(arr); let h=0; for(let i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))|0; } return String(h); }
   const PALETTE = ["#a0e7e5","#7fd8c4","#bfeaf0","#c7f0e0","#d6f5ec","#9be3d6","#b8ecf0","#a8e6cf"];
 
   const SEED_LINKS = [
@@ -184,7 +186,16 @@
     { name:"到店潜客级别分析", url:"https://www.workbuddy.cn/space/d/VOGUa8TwYrScCuyupnNe6t?source=2&activity_share_code=8f4c6f8e6ae36d0c7ff5fc9958a94741", emoji:"🔍", tag:"看板", imgOk:false }
   ];
   let links = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+  const curHash = seedHash(SEED_LINKS);
+  const savedHash = localStorage.getItem(VER_KEY);
   if(!Array.isArray(links)){ links = SEED_LINKS.slice(); }
+  else if(savedHash !== curHash){
+    // seed links changed: rebuild from seeds, keep user-added cards
+    const custom = links.filter(l => !SEED_LINKS.some(s => s.name === l.name));
+    links = SEED_LINKS.concat(custom);
+  }
+  localStorage.setItem(VER_KEY, curHash);
+  localStorage.setItem(STORE_KEY, JSON.stringify(links));
 
   const grid = document.getElementById("grid");
   const countEl = document.getElementById("count");
